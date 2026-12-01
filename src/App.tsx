@@ -338,7 +338,14 @@ function App() {
         <h2>{t.rsvpTitle}</h2>
         <p>{t.rsvpText}</p>
         <a className="primary-button" href={whatsappUrl} target="_blank" rel="noreferrer">{t.rsvpButton} <Heart size={16}/></a>
-        <a className="calendar-link" href={calendarUrl} target="_blank" rel="noreferrer><CalendarDays size={15}/> {t.calendar}</a>
+	<a
+	  className="calendar-link"
+	  href={calendarUrl}
+	  target="_blank"
+	  rel="noreferrer"
+	>
+	  <CalendarDays size={15} /> {t.calendar}
+	</a>
       </section>
 
       <footer className="footer">
