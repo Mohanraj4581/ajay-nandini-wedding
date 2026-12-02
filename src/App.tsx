@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown, CalendarDays, ChevronDown, Clock3,
-  Heart, MapPin, Volume2, VolumeX, X
+  MapPin, Volume2, VolumeX, X
 } from "lucide-react";
 
 const MAP_URL = "https://share.google/uVGBtnDm0y22zeTzZ";
@@ -19,10 +19,10 @@ const copy = {
     coupleLine: "Two hearts, one beautiful beginning",
     welcomeTitle: "A warm invitation",
     welcome: "With immense joy and the blessings of our families, we warmly invite you to celebrate the beautiful union of Ajay and Nandini. Your presence, love and blessings will make our special day even more memorable. We look forward to celebrating this precious occasion with you and your family.",
-    groom: "Son of",
-    bride: "Daughter of",
     parentsG: "Dhandapani & Sarasu",
     parentsB: "Kumar & Rajeshwari",
+    groomRole: "Beloved Son",
+    brideRole: "Beloved Daughter",
     celebrations: "The celebrations",
     reception: "Reception",
     muhurtham: "Muhurtham",
@@ -40,7 +40,6 @@ const copy = {
     gallerySub: "A glimpse of our journey",
     seeYou: "We would love to see you",
     seeYouText: "Your presence would mean the world to us. We look forward to celebrating this precious day with you and your family.",
-    rsvpButton: "Confirm on WhatsApp",
     contact: "Questions? Reach our family on WhatsApp",
     blessings: "Your presence is our greatest gift",
     footer: "With love, the families of Ajay & Nandini",
@@ -57,10 +56,10 @@ const copy = {
     coupleLine: "இரு மனங்கள்… இனிய வாழ்வின் தொடக்கம்",
     welcomeTitle: "அன்பான வரவேற்பு",
     welcome: "எல்லாம் வல்ல இறைவனின் அருளோடும், பெரியோர்களின் ஆசியோடும், அன்பு உறவுகள் மற்றும் நண்பர்களின் வாழ்த்துகளோடும், அஜய் – நந்தினி ஆகிய எங்களின் திருமண விழாவிற்கு தங்களையும் தங்கள் குடும்பத்தினரையும் அன்புடன் வரவேற்று மகிழ்கிறோம். தங்களின் வருகையும், அன்பும், ஆசீர்வாதமும் எங்கள் வாழ்வின் இந்த இனிய நாளை மேலும் சிறப்பாக்கும். தங்கள் குடும்பத்துடன் வருகை தந்து மணமக்களை வாழ்த்தி மகிழுமாறு அன்புடன் அழைக்கிறோம்.",
-    groom: "திரு. தண்டபானி – திருமதி. சரசு அவர்களின்",
-    bride: "திரு. குமார் – திருமதி. ராஜேஸ்வரி அவர்களின்",
-    parentsG: "அன்பு மகன்",
-    parentsB: "அன்பு மகள்",
+    parentsG: "திரு. தண்டபானி – திருமதி. சரசு அவர்களின்",
+    parentsB: "திரு. குமார் – திருமதி. ராஜேஸ்வரி அவர்களின்",
+    groomRole: "அன்பு மகன்",
+    brideRole: "அன்பு மகள்",
     celebrations: "திருமண நிகழ்வுகள்",
     reception: "வரவேற்பு",
     muhurtham: "திருமாங்கல்யம்",
@@ -78,7 +77,6 @@ const copy = {
     gallerySub: "எங்கள் பயணத்தின் அழகிய தருணங்கள்",
     seeYou: "தங்களைச் சந்திக்க ஆவலாக இருக்கிறோம்",
     seeYouText: "தங்களின் வருகை எங்களுக்கு மிகுந்த மகிழ்ச்சியைத் தரும். இந்த இனிய நாளை உங்களுடன் கொண்டாட ஆவலாக உள்ளோம்.",
-    rsvpButton: "WhatsApp மூலம் உறுதி செய்ய",
     contact: "கேள்விகளுக்கு குடும்பத்தினரை WhatsApp-ல் தொடர்பு கொள்ளுங்கள்",
     blessings: "தங்களின் வருகையே எங்களுக்கு சிறந்த பரிசு",
     footer: "அன்புடன், அஜய் & நந்தினி குடும்பத்தினர்",
@@ -159,12 +157,6 @@ function App() {
     seconds: secondsLeft % 60
   }), [secondsLeft]);
 
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    lang === "ta"
-      ? "வணக்கம்! அஜய் - நந்தினி திருமண விழாவில் கலந்து கொள்வதை உறுதி செய்கிறேன். வாழ்த்துகள்!"
-      : "Hello! I would like to confirm my attendance for Ajay & Nandini's wedding. Best wishes!"
-  )}`;
-
   const calendarUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" +
     encodeURIComponent("Ajay & Nandini - Muhurtham") +
     "&dates=20270120T010000Z/20270120T030000Z&details=" +
@@ -196,27 +188,42 @@ function App() {
 
     {!opened && <section className="opening-screen" id="top">
       <div className="opening-glow" aria-hidden="true" />
+      <div className="opening-glow glow-secondary" aria-hidden="true" />
+      <div className="petal petal-1" aria-hidden="true">❀</div>
+      <div className="petal petal-2" aria-hidden="true">✿</div>
+      <div className="petal petal-3" aria-hidden="true">❀</div>
+      <div className="petal petal-4" aria-hidden="true">✧</div>
+      <div className="petal petal-5" aria-hidden="true">✿</div>
       <div className="opening-ornament ornament-top">❧</div>
+      <div className="opening-ornament ornament-top-right">❧</div>
       <div className="opening-card">
         <div className="opening-frame">
           <span className="opening-corner corner-tl" />
           <span className="opening-corner corner-tr" />
           <span className="opening-corner corner-bl" />
           <span className="opening-corner corner-br" />
+          <div className="opening-mandala" aria-hidden="true">✦</div>
           <div className="lamp">✺</div>
-          <span className="eyebrow">{t.together}</span>
-          <h1>அஜய் <i>♥</i> நந்தினி</h1>
-          <p className="opening-english">AJAY & NANDINI</p>
-          <span className="gold-rule" />
-          <p className="opening-date-label">Wedding Celebration</p>
-          <strong className="opening-date">20 · 01 · 2027</strong>
-          <p className="opening-caption">{t.tap}</p>
+          <span className="eyebrow opening-fade delay-1">{t.together}</span>
+          <div className="opening-flourish opening-fade delay-2" aria-hidden="true">❀ —— ♥ —— ❀</div>
+          <h1 className="opening-fade delay-3">அஜய் <i>♥</i> நந்தினி</h1>
+          <p className="opening-english opening-fade delay-4">AJAY & NANDINI</p>
+          <span className="gold-rule opening-fade delay-5" />
+          <p className="opening-date-label opening-fade delay-5">Wedding Celebration</p>
+          <strong className="opening-date opening-fade delay-6">20 · 01 · 2027</strong>
+          <div className="opening-events opening-fade delay-6">
+            <span>Reception 19 Jan</span>
+            <i>✦</i>
+            <span>Muhurtham 20 Jan</span>
+          </div>
+          <p className="opening-caption opening-fade delay-7">{t.tap}</p>
         </div>
       </div>
-      <button className="primary-button open-button" onClick={openInvitation}>
+      <button className="primary-button open-button opening-fade delay-8" onClick={openInvitation}>
         {t.invite} <ArrowDown size={16} />
       </button>
       <div className="opening-ornament ornament-bottom">❧</div>
+      <div className="opening-ornament ornament-bottom-left">❧</div>
     </section>}
 
     {opened && <div className="site-content">
@@ -241,10 +248,17 @@ function App() {
         <h2>{t.welcomeTitle}</h2>
         <p className="welcome-text">{t.welcome}</p>
         <div className="family-grid">
-          <div><span>{t.groom}</span><strong>Ajay · அஜய்</strong><small>{t.parentsG}</small></div>
-          <div><span>{t.bride}</span><strong>Nandini · நந்தினி</strong><small>{t.parentsB}</small></div>
+          <div>
+            <span className="family-parents">{t.parentsG}</span>
+            <small>{t.groomRole}</small>
+            <strong>Ajay · அஜய்</strong>
+          </div>
+          <div>
+            <span className="family-parents">{t.parentsB}</span>
+            <small>{t.brideRole}</small>
+            <strong>Nandini · நந்தினி</strong>
+          </div>
         </div>
-        <div className="family-names"><span>Dhandapani & Sarasu</span><b>♥</b><span>Kumar & Rajeshwari</span></div>
       </section>
 
       <section className="countdown-section section">
@@ -313,7 +327,6 @@ function App() {
           <a className="calendar-button solid" href={calendarUrl} target="_blank" rel="noreferrer">
             <CalendarDays size={15} /> {t.calendar}
           </a>
-          <a className="primary-button" href={whatsappUrl} target="_blank" rel="noreferrer">{t.rsvpButton} <Heart size={16}/></a>
         </div>
       </section>
 
