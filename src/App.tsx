@@ -1,11 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDown, CalendarDays, ChevronDown, Clock3,
-  MapPin, Volume2, VolumeX, X
+  ArrowDown, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3,
+  MapPin, Volume2, VolumeX
 } from "lucide-react";
 
 const MAP_URL = "https://share.google/uVGBtnDm0y22zeTzZ";
 const WHATSAPP_NUMBER = "916383244153";
+
+/** Add more photo paths here later — the gallery swipe will pick them up automatically. */
+const GALLERY_PHOTOS = [
+  { src: "/photos/couple-main.jpg", alt: "Ajay and Nandini wedding photograph" },
+  { src: "/photos/couple-gallery1.jpg", alt: "Ajay and Nandini smiling together" }
+  { src: "/photos/couple-gallery2.jpg", alt: "Ajay and Nandini smiling together" }
+  { src: "/photos/couple-gallery3.jpg", alt: "Ajay and Nandini smiling together" }
+];
 
 type Language = "ta" | "en";
 
@@ -91,12 +99,92 @@ function getInitialLanguage(): Language {
   return lang === "ta" ? "ta" : "en";
 }
 
+function PhotoGallery({ photos }: { photos: typeof GALLERY_PHOTOS }) {
+  const [index, setIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+  const touchDeltaX = useRef(0);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+
+  const goTo = (next: number) => {
+    if (photos.length === 0) return;
+    setIndex((next + photos.length) % photos.length);
+  };
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchDeltaX.current = 0;
+    setDragging(true);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    touchDeltaX.current = e.touches[0].clientX - touchStartX.current;
+    setDragX(touchDeltaX.current);
+  };
+
+  const onTouchEnd = () => {
+    const threshold = 50;
+    if (touchDeltaX.current <= -threshold) goTo(index + 1);
+    else if (touchDeltaX.current >= threshold) goTo(index - 1);
+    touchStartX.current = null;
+    touchDeltaX.current = 0;
+    setDragX(0);
+    setDragging(false);
+  };
+
+  return (
+    <div className="gallery-carousel">
+      <div
+        className="gallery-viewport"
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+      >
+        <div
+          className={`gallery-track${dragging ? " dragging" : ""}`}
+          style={{ transform: `translateX(calc(${-index * 100}% + ${dragX}px))` }}
+        >
+          {photos.map((photo) => (
+            <figure className="gallery-slide" key={photo.src}>
+              <img src={photo.src} alt={photo.alt} draggable={false} />
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      {photos.length > 1 && (
+        <>
+          <button className="gallery-nav prev" onClick={() => goTo(index - 1)} aria-label="Previous photo">
+            <ChevronLeft size={20} />
+          </button>
+          <button className="gallery-nav next" onClick={() => goTo(index + 1)} aria-label="Next photo">
+            <ChevronRight size={20} />
+          </button>
+          <div className="gallery-dots" role="tablist" aria-label="Gallery photos">
+            {photos.map((photo, i) => (
+              <button
+                key={photo.src}
+                className={i === index ? "active" : ""}
+                onClick={() => goTo(i)}
+                aria-label={`Photo ${i + 1}`}
+                aria-selected={i === index}
+              />
+            ))}
+          </div>
+          <p className="gallery-hint">← swipe →</p>
+        </>
+      )}
+    </div>
+  );
+}
+
 function App() {
   const [lang, setLang] = useState<Language>(getInitialLanguage);
   const [opened, setOpened] = useState(false);
-  const [galleryOpen, setGalleryOpen] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [musicEnded, setMusicEnded] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const t = copy[lang];
 
@@ -118,20 +206,33 @@ function App() {
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
+    const onEnded = () => setMusicEnded(true);
+    audio.addEventListener("ended", onEnded);
+    return () => audio.removeEventListener("ended", onEnded);
+  }, []);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
     audio.muted = muted;
-    if (opened && !muted) {
-      const playPromise = audio.play();
-      if (playPromise) playPromise.catch(() => {});
-    } else if (!opened) {
+    if (!opened) {
       audio.pause();
       audio.currentTime = 0;
+      setMusicEnded(false);
+      return;
     }
-  }, [opened, muted]);
+    if (!muted && !musicEnded && audio.paused) {
+      const playPromise = audio.play();
+      if (playPromise) playPromise.catch(() => {});
+    }
+  }, [opened, muted, musicEnded]);
 
   const openInvitation = () => {
     setOpened(true);
+    setMusicEnded(false);
     const audio = audioRef.current;
     if (!audio) return;
+    audio.currentTime = 0;
     audio.muted = false;
     setMuted(false);
     const playPromise = audio.play();
@@ -139,12 +240,13 @@ function App() {
   };
 
   const toggleMute = () => {
+    if (musicEnded) return;
     const next = !muted;
     setMuted(next);
     const audio = audioRef.current;
     if (!audio) return;
     audio.muted = next;
-    if (!next && opened) {
+    if (!next && opened && !musicEnded && audio.paused) {
       const playPromise = audio.play();
       if (playPromise) playPromise.catch(() => {});
     }
@@ -163,12 +265,12 @@ function App() {
     encodeURIComponent("Wedding of Ajay and Nandini at Sri Muthalamman Thirumana Mandapam.");
 
   return <main className={lang === "ta" ? "app tamil" : "app"}>
-    <audio ref={audioRef} src="/music.mp3" loop preload="auto" />
+    <audio ref={audioRef} src="/music.mp3" preload="auto" />
 
     <header className="topbar">
       <a className="brand" href="#top">A <span>♥</span> N</a>
       <div className="top-actions">
-        {opened && (
+        {opened && !musicEnded && (
           <button
             className="music-toggle"
             onClick={toggleMute}
@@ -309,14 +411,7 @@ function App() {
         <p className="eyebrow">LOVE IN EVERY FRAME</p>
         <h2>{t.gallery}</h2>
         <p className="gallery-sub">{t.gallerySub}</p>
-        <div className="gallery-grid">
-          <button onClick={() => setGalleryOpen(true)} className="gallery-image main-gallery"><img src="/photos/couple-main.jpg" alt="Ajay and Nandini wedding photograph"/><span>✧</span></button>
-          <button onClick={() => setGalleryOpen(true)} className="gallery-image"><img src="/photos/couple-gallery.jpg" alt="Ajay and Nandini smiling together"/><span>✧</span></button>
-        </div>
-        {galleryOpen && <div className="lightbox" onClick={() => setGalleryOpen(false)} role="presentation">
-          <button className="lightbox-close" onClick={() => setGalleryOpen(false)} aria-label="Close"><X/></button>
-          <img src="/photos/couple-main.jpg" alt="Ajay and Nandini"/>
-        </div>}
+        <PhotoGallery photos={GALLERY_PHOTOS} />
       </section>
 
       <section className="rsvp section">
