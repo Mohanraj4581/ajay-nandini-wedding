@@ -11,7 +11,6 @@ const WHATSAPP_NUMBER = "916383244153";
 const GALLERY_PHOTOS = [
   { src: "/photos/couple-main.jpg", alt: "Ajay and Nandini wedding photograph" },
   { src: "/photos/couple-gallery1.jpg", alt: "Ajay and Nandini smiling together" },
-  { src: "/photos/couple-gallery2.jpg", alt: "Ajay and Nandini smiling together" },
   { src: "/photos/couple-gallery3.jpg", alt: "Ajay and Nandini smiling together" }
 ];
 
