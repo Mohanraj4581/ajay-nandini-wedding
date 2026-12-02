@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
 import {
-  ArrowDown, CalendarDays, Check, ChevronDown, Clock3, Flower2,
-  Heart, MapPin, Music2, Pause, Play, Volume2, VolumeX, X
+  ArrowDown, CalendarDays, ChevronDown, Clock3,
+  Heart, MapPin, Volume2, VolumeX, X
 } from "lucide-react";
 
 const MAP_URL = "https://share.google/uVGBtnDm0y22zeTzZ";
-const WHATSAPP_NUMBER = "916383241153";
-const YOUTUBE_ID = "av0hTNoElCw";
+const WHATSAPP_NUMBER = "916383244153";
 
 type Language = "ta" | "en";
 
@@ -24,7 +22,7 @@ const copy = {
     groom: "Son of",
     bride: "Daughter of",
     parentsG: "Dhandapani & Sarasu",
-    parentsB: "Moorthi & Kanaga",
+    parentsB: "Kumar & Rajeshwari",
     celebrations: "The celebrations",
     reception: "Reception",
     muhurtham: "Muhurtham",
@@ -38,18 +36,15 @@ const copy = {
     venueName: "Sri Muthalamman Thirumana Mandapam",
     address: "Arni–Chetpet Road, Aathangarai Bus Stop (Thellur & Rantham Kootroad), Tamil Nadu",
     directions: "Open directions",
-    scan: "Scan for location",
     gallery: "A few lovely moments",
     gallerySub: "A glimpse of our journey",
-    rsvpTitle: "Will you join us?",
-    rsvpText: "Your presence would mean the world to us. Please let us know if you can join the celebration.",
+    seeYou: "We would love to see you",
+    seeYouText: "Your presence would mean the world to us. We look forward to celebrating this precious day with you and your family.",
     rsvpButton: "Confirm on WhatsApp",
     contact: "Questions? Reach our family on WhatsApp",
     blessings: "Your presence is our greatest gift",
     footer: "With love, the families of Ajay & Nandini",
-    music: "Wedding music",
-    musicHint: "Tap play to listen to our selected wedding BGM",
-    play: "Play music", pause: "Pause music", mute: "Mute", unmute: "Unmute",
+    mute: "Mute music", unmute: "Unmute music",
     close: "Close invitation", openAgain: "Open invitation",
     calendar: "Add to calendar"
   },
@@ -58,12 +53,12 @@ const copy = {
     tap: "அன்பும் உறவும் மகிழ்ச்சியும் நிறைந்த கொண்டாட்டம்",
     together: "இறைவனின் அருளோடும் பெரியோர்களின் ஆசியோடும்",
     request: "எங்கள் குடும்பத்தினருடன் இணைந்து,",
-    inviteText: "அஜய் – நந்தினி திருமண விழாவிற்கு தங்களையும் அன்புடன் அழைக்கிறோம்",
+    inviteText: "திருமண விழாவிற்கு தங்களையும் அன்புடன் அழைக்கிறோம்",
     coupleLine: "இரு மனங்கள்… இனிய வாழ்வின் தொடக்கம்",
     welcomeTitle: "அன்பான வரவேற்பு",
     welcome: "எல்லாம் வல்ல இறைவனின் அருளோடும், பெரியோர்களின் ஆசியோடும், அன்பு உறவுகள் மற்றும் நண்பர்களின் வாழ்த்துகளோடும், அஜய் – நந்தினி ஆகிய எங்களின் திருமண விழாவிற்கு தங்களையும் தங்கள் குடும்பத்தினரையும் அன்புடன் வரவேற்று மகிழ்கிறோம். தங்களின் வருகையும், அன்பும், ஆசீர்வாதமும் எங்கள் வாழ்வின் இந்த இனிய நாளை மேலும் சிறப்பாக்கும். தங்கள் குடும்பத்துடன் வருகை தந்து மணமக்களை வாழ்த்தி மகிழுமாறு அன்புடன் அழைக்கிறோம்.",
-    groom: "திரு. தண்டபாணி – திருமதி. சரசு அவர்களின்",
-    bride: "திரு. மூர்த்தி – திருமதி. கனகா அவர்களின்",
+    groom: "திரு. தண்டபானி – திருமதி. சரசு அவர்களின்",
+    bride: "திரு. குமார் – திருமதி. ராஜேஸ்வரி அவர்களின்",
     parentsG: "அன்பு மகன்",
     parentsB: "அன்பு மகள்",
     celebrations: "திருமண நிகழ்வுகள்",
@@ -77,98 +72,25 @@ const copy = {
     days: "நாட்கள்", hours: "மணி", minutes: "நிமிடங்கள்", seconds: "விநாடிகள்",
     venue: "திருமண மண்டபம்",
     venueName: "ஸ்ரீ முத்தாலம்மன் திருமண மண்டபம்",
-    address: "ஆரணி – சேத்துப்பட்டு சாலை, ஆத்தங்கரை பேருந்து நிறுத்தம் (தெல்லூர் & ராந்தம் கூட்ரோடு), தமிழ்நாடு",
+    address: "ஆரணி – சேத்துப்பட்டு சாலை, ஆத்தங்கரை பேருந்து நிறுத்தம் (தெள்ளூர் & ராந்தம் கூட்ரோடு), தமிழ்நாடு",
     directions: "வழித்தடத்தைப் பார்க்க",
-    scan: "இடத்திற்கான QR குறியீடு",
     gallery: "இனிய நினைவுகள்",
     gallerySub: "எங்கள் பயணத்தின் அழகிய தருணங்கள்",
-    rsvpTitle: "தங்களின் வருகையை உறுதி செய்யுங்கள்",
-    rsvpText: "தங்களின் வருகை எங்களுக்கு மிகுந்த மகிழ்ச்சியைத் தரும். விழாவில் கலந்து கொள்ள முடியுமா என்பதைத் தெரியப்படுத்துங்கள்.",
+    seeYou: "தங்களைச் சந்திக்க ஆவலாக இருக்கிறோம்",
+    seeYouText: "தங்களின் வருகை எங்களுக்கு மிகுந்த மகிழ்ச்சியைத் தரும். இந்த இனிய நாளை உங்களுடன் கொண்டாட ஆவலாக உள்ளோம்.",
     rsvpButton: "WhatsApp மூலம் உறுதி செய்ய",
     contact: "கேள்விகளுக்கு குடும்பத்தினரை WhatsApp-ல் தொடர்பு கொள்ளுங்கள்",
     blessings: "தங்களின் வருகையே எங்களுக்கு சிறந்த பரிசு",
     footer: "அன்புடன், அஜய் & நந்தினி குடும்பத்தினர்",
-    music: "திருமண இசை",
-    musicHint: "நாங்கள் தேர்ந்தெடுத்த திருமண இசையைக் கேட்க Play-ஐ அழுத்துங்கள்",
-    play: "இசையை இயக்க", pause: "இசையை நிறுத்த", mute: "ஒலியை அணைக்க", unmute: "ஒலியை இயக்க",
+    mute: "ஒலியை அணைக்க", unmute: "ஒலியை இயக்க",
     close: "அழைப்பிதழை மூடு", openAgain: "அழைப்பிதழைத் திற",
     calendar: "நாள்காட்டியில் சேர்க்க"
   }
 };
 
-declare global {
-  interface Window {
-    YT?: any;
-    onYouTubeIframeAPIReady?: () => void;
-  }
-}
-
 function getInitialLanguage(): Language {
   const lang = new URLSearchParams(window.location.search).get("lang");
   return lang === "ta" ? "ta" : "en";
-}
-
-function MusicPlayer({ t }: { t: typeof copy.en }) {
-  const playerRef = useRef<any>(null);
-  const hostRef = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    const create = () => {
-      if (cancelled || !window.YT || !hostRef.current || playerRef.current) return;
-      playerRef.current = new window.YT.Player(hostRef.current, {
-        height: "158", width: "280", videoId: YOUTUBE_ID,
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 1 },
-        events: {
-          onReady: () => { if (!cancelled) setReady(true); },
-          onStateChange: (event: any) => setPlaying(event.data === 1)
-        }
-      });
-    };
-    if (window.YT?.Player) create();
-    else {
-      const existing = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
-      if (!existing) {
-        const script = document.createElement("script");
-        script.src = "https://www.youtube.com/iframe_api";
-        document.body.appendChild(script);
-      }
-      const previous = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => { previous?.(); create(); };
-    }
-    return () => { cancelled = true; playerRef.current?.destroy?.(); playerRef.current = null; };
-  }, []);
-
-  const togglePlay = () => {
-    if (!ready) return;
-    if (playing) playerRef.current.pauseVideo();
-    else playerRef.current.playVideo();
-  };
-  const toggleMute = () => {
-    if (!ready) return;
-    if (muted) playerRef.current.unMute();
-    else playerRef.current.mute();
-    setMuted(!muted);
-  };
-
-  return <div className="music-card">
-    <div className="music-copy">
-      <span className="eyebrow"><Music2 size={14}/> {t.music}</span>
-      <p>{t.musicHint}</p>
-      <div className="music-actions">
-        <button className="small-action" onClick={togglePlay} disabled={!ready} aria-label={playing ? t.pause : t.play}>
-          {playing ? <Pause size={16}/> : <Play size={16}/>} {playing ? t.pause : t.play}
-        </button>
-        <button className="icon-action" onClick={toggleMute} disabled={!ready} aria-label={muted ? t.unmute : t.mute}>
-          {muted ? <VolumeX size={17}/> : <Volume2 size={17}/>}
-        </button>
-      </div>
-    </div>
-    <div className="youtube-frame"><div ref={hostRef}/></div>
-  </div>;
 }
 
 function App() {
@@ -176,6 +98,8 @@ function App() {
   const [opened, setOpened] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const t = copy[lang];
 
   useEffect(() => {
@@ -192,6 +116,41 @@ function App() {
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = muted;
+    if (opened && !muted) {
+      const playPromise = audio.play();
+      if (playPromise) playPromise.catch(() => {});
+    } else if (!opened) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }, [opened, muted]);
+
+  const openInvitation = () => {
+    setOpened(true);
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = false;
+    setMuted(false);
+    const playPromise = audio.play();
+    if (playPromise) playPromise.catch(() => {});
+  };
+
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = next;
+    if (!next && opened) {
+      const playPromise = audio.play();
+      if (playPromise) playPromise.catch(() => {});
+    }
+  };
 
   const countdown = useMemo(() => ({
     days: Math.floor(secondsLeft / 86400),
@@ -212,9 +171,21 @@ function App() {
     encodeURIComponent("Wedding of Ajay and Nandini at Sri Muthalamman Thirumana Mandapam.");
 
   return <main className={lang === "ta" ? "app tamil" : "app"}>
+    <audio ref={audioRef} src="/music.mp3" loop preload="auto" />
+
     <header className="topbar">
       <a className="brand" href="#top">A <span>♥</span> N</a>
       <div className="top-actions">
+        {opened && (
+          <button
+            className="music-toggle"
+            onClick={toggleMute}
+            aria-label={muted ? t.unmute : t.mute}
+            title={muted ? t.unmute : t.mute}
+          >
+            {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+          </button>
+        )}
         <div className="language-switch" aria-label="Language">
           <button className={lang === "ta" ? "active" : ""} onClick={() => setLang("ta")}>தமிழ்</button>
           <button className={lang === "en" ? "active" : ""} onClick={() => setLang("en")}>English</button>
@@ -224,21 +195,27 @@ function App() {
     </header>
 
     {!opened && <section className="opening-screen" id="top">
+      <div className="opening-glow" aria-hidden="true" />
       <div className="opening-ornament ornament-top">❧</div>
-      <div className="lamp">✺</div>
-      <div className="envelope">
-        <div className="envelope-flap"/>
-        <div className="seal">A <span>♥</span> N</div>
-        <div className="envelope-label">
+      <div className="opening-card">
+        <div className="opening-frame">
+          <span className="opening-corner corner-tl" />
+          <span className="opening-corner corner-tr" />
+          <span className="opening-corner corner-bl" />
+          <span className="opening-corner corner-br" />
+          <div className="lamp">✺</div>
           <span className="eyebrow">{t.together}</span>
           <h1>அஜய் <i>♥</i> நந்தினி</h1>
-          <p>AJAY & NANDINI</p>
-          <span className="gold-rule"/>
-          <strong>20 · 01 · 2027</strong>
+          <p className="opening-english">AJAY & NANDINI</p>
+          <span className="gold-rule" />
+          <p className="opening-date-label">Wedding Celebration</p>
+          <strong className="opening-date">20 · 01 · 2027</strong>
+          <p className="opening-caption">{t.tap}</p>
         </div>
       </div>
-      <p className="opening-caption">{t.tap}</p>
-      <button className="primary-button" onClick={() => setOpened(true)}>{t.invite} <ArrowDown size={16}/></button>
+      <button className="primary-button open-button" onClick={openInvitation}>
+        {t.invite} <ArrowDown size={16} />
+      </button>
       <div className="opening-ornament ornament-bottom">❧</div>
     </section>}
 
@@ -267,7 +244,7 @@ function App() {
           <div><span>{t.groom}</span><strong>Ajay · அஜய்</strong><small>{t.parentsG}</small></div>
           <div><span>{t.bride}</span><strong>Nandini · நந்தினி</strong><small>{t.parentsB}</small></div>
         </div>
-        <div className="family-names"><span>Dhandapani & Sarasu</span><b>♥</b><span>Moorthi & Kanaga</span></div>
+        <div className="family-names"><span>Dhandapani & Sarasu</span><b>♥</b><span>Kumar & Rajeshwari</span></div>
       </section>
 
       <section className="countdown-section section">
@@ -279,6 +256,9 @@ function App() {
           )}
         </div>
         <p className="count-date">20 · 01 · 2027 <span>✦</span> 6:30 AM</p>
+        <a className="calendar-button" href={calendarUrl} target="_blank" rel="noreferrer">
+          <CalendarDays size={15} /> {t.calendar}
+        </a>
       </section>
 
       <section className="events section">
@@ -308,7 +288,6 @@ function App() {
           <h3>{t.venueName}</h3>
           <p>{t.address}</p>
           <a className="primary-button" href={MAP_URL} target="_blank" rel="noreferrer"><MapPin size={16}/> {t.directions}</a>
-          <div className="qr-wrap"><QRCodeSVG value={MAP_URL} size={148} bgColor="#fffdf8" fgColor="#392a21" level="H" includeMargin/><span>{t.scan}</span></div>
         </div>
       </section>
 
@@ -326,26 +305,16 @@ function App() {
         </div>}
       </section>
 
-      <section className="music-section section">
-        <p className="eyebrow">A LITTLE MUSIC, A LOT OF LOVE</p>
-        <h2>{t.music}</h2>
-        <MusicPlayer t={t}/>
-      </section>
-
       <section className="rsvp section">
         <div className="rsvp-flower">❀</div>
-        <p className="eyebrow">WE WOULD LOVE TO SEE YOU</p>
-        <h2>{t.rsvpTitle}</h2>
-        <p>{t.rsvpText}</p>
-        <a className="primary-button" href={whatsappUrl} target="_blank" rel="noreferrer">{t.rsvpButton} <Heart size={16}/></a>
-	<a
-	  className="calendar-link"
-	  href={calendarUrl}
-	  target="_blank"
-	  rel="noreferrer"
-	>
-	  <CalendarDays size={15} /> {t.calendar}
-	</a>
+        <h2>{t.seeYou}</h2>
+        <p>{t.seeYouText}</p>
+        <div className="rsvp-actions">
+          <a className="calendar-button solid" href={calendarUrl} target="_blank" rel="noreferrer">
+            <CalendarDays size={15} /> {t.calendar}
+          </a>
+          <a className="primary-button" href={whatsappUrl} target="_blank" rel="noreferrer">{t.rsvpButton} <Heart size={16}/></a>
+        </div>
       </section>
 
       <footer className="footer">
